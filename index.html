@@ -931,7 +931,13 @@ html.calm :is(.question .navigation,#phone-dock) .step-control:active:enabled{tr
  .results .care-details {margin-top:0;padding-block:2px 5px;border-radius:0 0 12px 12px}
  .results .report-tools {margin-top:auto;margin-bottom:0;border:0;padding:clamp(8px,1.45dvh,15px) 6px 2px;position:relative;isolation:isolate}
  .results .report-tools::before {content:"";position:absolute;inset:5px 0 0;background:#f5f5e9e6;border-radius:15px;z-index:-1;pointer-events:none}
- .results .report-tools section {padding:3px}
+ .results .report-tools section {padding:3px;display:flex;flex-direction:column}
+ .results .report-tools .result-actions {margin-top:auto}
+ @supports (grid-template-rows:subgrid) {
+   .results .report-tools {row-gap:0}
+   .results .report-tools section {display:grid;grid-row:span 4;grid-template-rows:subgrid;row-gap:0}
+   .results .report-tools .result-actions {grid-row:span 2;grid-template-rows:subgrid;row-gap:5px;margin:0}
+ }
 }
 </style>
 </head>
@@ -2641,8 +2647,8 @@ function scoreLine(r){
  const name=r.scale+(r.scale==='HADS'?' · '+r.title:'');
  return name+': '+(r.available?formatScore(r.total)+' / '+formatScore(r.max)+' баллов.':'балл не рассчитан.');
 }
-function reportText(){
- return [reportTitle,'',...results().map(scoreLine),'',reportNote,careNote,'','Канал врача в Telegram · '+channelURL].join('\n');
+function reportText(title=reportTitle){
+ return [title,'',...results().map(scoreLine),'',reportNote,careNote,'','Канал врача в Telegram · '+channelURL].join('\n');
 }
 function formSection(name,pairs){
  return '<section><h2>'+esc(name)+'</h2><ol>'+pairs.map(([q,a])=>'<li><strong>'+esc(q)+'</strong><div>'+esc(a)+'</div></li>').join('')+'</ol></section>';
@@ -2670,9 +2676,17 @@ function printForms(){prepareForms();window.print()}
 window.addEventListener('afterprint',()=>{document.body.classList.remove('printing-answers');document.getElementById('answers-print')?.remove()});
 function emailHref(){return `mailto:${DOCTOR_EMAIL}?subject=${encodeURIComponent(reportTitle)}&body=${encodeURIComponent(reportText())}`}
 function toast(message){clearTimeout(toastTimer);const node=document.getElementById('toast');node.textContent=message;node.classList.add('visible');toastTimer=setTimeout(()=>node.classList.remove('visible'),3500)}
-async function copyResults(text=reportText()){
+async function copyResults(text=reportText(),italicTitle=''){
   let copied=false;const previous=document.activeElement;
-  try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(text);copied=true}}catch{}
+  if(italicTitle && window.ClipboardItem && navigator.clipboard?.write){
+    const body=esc(text.slice(italicTitle.length)).replace(/\n/g,'<br>');
+    const html='<i>'+esc(italicTitle)+'</i>'+body;
+    try{
+      const item=new ClipboardItem({'text/plain':new Blob([text],{type:'text/plain'}),'text/html':new Blob([html],{type:'text/html'})});
+      await navigator.clipboard.write([item]);copied=true;
+    }catch{}
+  }
+  try{if(!copied&&navigator.clipboard?.writeText){await navigator.clipboard.writeText(text);copied=true}}catch{}
   if(!copied){const area=document.createElement('textarea');area.value=text;area.setAttribute('aria-label','Текст результатов');area.style.cssText='position:fixed;left:0;top:0;opacity:0;pointer-events:none';document.body.append(area);area.focus();area.select();area.setSelectionRange(0,area.value.length);try{copied=document.execCommand('copy')}catch{}area.remove();previous?.focus({preventScroll:true});}
   if(copied)toast('Скопировано');else{const panel=document.getElementById('copy-panel'),area=document.getElementById('manual-copy');panel.hidden=false;area.value=text;area.focus();area.select();toast('Выделите и скопируйте текст вручную');}
 }
@@ -2910,11 +2924,10 @@ document.addEventListener('click',event=>{
   if(action==='next')next();if(action==='back')back();if(action==='copy')copyResults();
   if(action==='email-doctor'&&state.screen==='results'&&state.completedAt&&window.confirm('Передать врачу итоговые баллы по электронной почте? Ваш почтовый адрес может раскрыть вашу личность. Отправку нужно подтвердить в почтовом приложении.')){window.location.href=emailHref();}
   if(action==='telegram-doctor'&&state.screen==='results'&&state.completedAt){
-    const text=reportText();
-    const chat=new URL(DOCTOR_TELEGRAM);
-    chat.searchParams.set('text',text);
-    void copyResults(text);
-    window.open(chat.href,'_blank','noopener,noreferrer');
+    const text=reportText(reportTitle+' 🫯');
+    const chat=DOCTOR_TELEGRAM+'?text='+encodeURIComponent(text);
+    void copyResults(text,reportTitle);
+    window.open(chat,'_blank','noopener,noreferrer');
   }
   if(action==='print')printForms();
   if(action==='restart')document.getElementById('restart-confirm').showModal();
