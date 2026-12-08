@@ -624,6 +624,65 @@ body[data-room="entry"] .nature>.entry-window{background:#f0ecdf}
  #answers-print section{break-before:page}#answers-print ol{padding-left:1.8em}#answers-print li{break-inside:avoid;margin:0 0 .75em}#answers-print p{margin:.5em 0}
 }
 </style>
+<style>
+@media screen {
+ body[data-view="question"] .shell {padding-top:max(9px,env(safe-area-inset-top));padding-bottom:0}
+ body[data-view="question"] .stage {min-height:0;align-items:start;padding:clamp(6px,1.4dvh,16px) 0 8px}
+ body[data-view="question"] .botanical-progress {margin:0 auto 6px;max-width:780px}
+ body[data-view="question"] .growth-branch {display:block;height:clamp(15px,3.5dvh,35px);margin:0}
+ body[data-view="question"] .question {max-width:780px;padding:clamp(15px,3dvh,30px) clamp(16px,3.4vw,42px)}
+ .question .question-content>.eyebrow {margin-bottom:clamp(8px,1.5dvh,16px)}
+ .question .question-content>h2 {line-height:1.26}
+ .question .question-context {margin:6px 0 0;line-height:1.4}
+ .question .answers {margin-top:clamp(9px,1.7dvh,16px);gap:clamp(5px,.9dvh,9px)}
+ .question .answer {min-height:44px;padding:clamp(8px,1.25dvh,13px) 14px}
+ .question .hint:empty {min-height:0;margin:0}
+ .question .question-content>.navigation {margin:0;padding-top:clamp(10px,2dvh,21px)}
+ body[data-room="quiet"] .answer::before {
+   background:linear-gradient(106deg,#c4dbbf 0%,#9fc9a7 20%,#e1efcd 35%,#bbd9bc 48%,#a5cbb1 63%,#d7e7c6 79%,#c4dbbf 100%);
+   background-size:235% 100%;background-position:100% 50%
+ }
+ @media (prefers-reduced-motion:no-preference) {
+   html:not(.calm) body[data-room="quiet"] .answer[aria-checked="true"]::before {animation:answer-light 1.65s cubic-bezier(.18,.62,.27,1) both}
+ }
+ @keyframes answer-light {from{background-position:0% 50%}to{background-position:100% 50%}}
+ .result-note.care-note {max-width:64ch;margin:8px auto 16px;line-height:1.55;text-wrap:pretty}
+}
+@media print {
+ body.printing-answers #answers-print {color:#213c30;font:10.5pt/1.4 Onest,Arial,sans-serif;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ #answers-print .paper-brand {display:flex;align-items:center;gap:4mm;border-top:1.3mm solid #28583f;border-bottom:.25mm solid #9bb09b;padding:4mm 0}
+ #answers-print .paper-brand img {width:18mm;height:18mm}
+ #answers-print .paper-brand b {display:block;font:500 23pt/1.1 Georgia,serif;color:#234a36}
+ #answers-print .paper-date {margin-left:auto;font-size:9pt;text-align:right;color:#455f4d}
+ #answers-print h1 {font:500 22pt/1.14 Georgia,serif;color:#254d38;margin:6mm 0 4mm}
+ #answers-print h2 {font:500 16pt/1.2 Georgia,serif;color:#28563f;margin:6mm 0 2mm;break-after:avoid}
+ #answers-print .paper-scores {width:100%;border-collapse:collapse;margin:0 0 4mm}
+ #answers-print .paper-scores th,#answers-print .paper-scores td {border-bottom:.25mm solid #b4c7b7;padding:2mm 3mm;text-align:left}
+ #answers-print .paper-scores th {font-weight:500}
+ #answers-print .paper-scores td {text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+ #answers-print .paper-scores tr:nth-child(odd) {background:#edf3e9}
+ #answers-print .paper-note {border-left:.8mm solid #749578;padding-left:3mm;margin:4mm 0}
+ #answers-print section {break-before:auto}
+ #answers-print ol {padding-left:7mm;margin:2mm 0}
+ #answers-print li {padding:1.6mm 0 1.6mm 1mm;margin:0;border-bottom:.2mm solid #d4dfd2}
+ #answers-print li::marker {color:#59765f;font-variant-numeric:tabular-nums}
+ #answers-print li div {margin-top:.5mm;color:#314f3d}
+ #answers-print footer {display:block!important;border-top:.45mm solid #739078;margin-top:5mm;padding-top:2mm;font-size:9pt;color:#375d45}
+ #answers-print a {color:inherit}
+}
+@media screen and (min-height:480px) {
+ body[data-view="question"] .shell {height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr)}
+ body.phone-question[data-view="question"] {padding-bottom:0}
+ body.phone-question[data-view="question"] .shell {padding-bottom:calc(50px + max(7px,env(safe-area-inset-bottom)))}
+ body[data-view="question"] .stage {grid-template-rows:minmax(0,1fr)}
+ body[data-view="question"] .screen:has(.question) {display:flex;flex-direction:column;max-height:100%;min-height:0}
+ body[data-view="question"] .botanical-progress {width:100%;flex:none}
+ body[data-view="question"] .question {min-height:0;grid-template-rows:minmax(0,1fr);margin:0 auto}
+ .question .question-content {min-height:0;overflow-y:auto;scrollbar-width:thin}
+ .question .question-content>* {flex-shrink:0}
+ .question .question-content>.answers {flex-shrink:1;min-height:88px;overflow-y:auto;padding:3px;margin-inline:-3px;scrollbar-width:thin}
+}
+</style>
 </head>
 <body>
 <!-- Векторный гербарий: общие определения не загружают внешние изображения. -->
@@ -2139,15 +2198,17 @@ function answeredCount(){return Object.values(state.answers).flat().filter(Numbe
 function demoNotice(){return isDemo()?'<div class="notice"><strong>Предпросмотр интерфейса.</strong> Вопросы содержат явные заглушки. До добавления официальных бланков и ключей клинические результаты не рассчитываются.</div>':''}
 // ==================== РЕНДЕР ====================
 const reportTitle='Результаты скрининговых опросников';
+const channelURL=document.querySelector('#site-footer a').href;
+const careNote='К психиатру или психотерапевту можно прийти, даже если пока трудно объяснить, что беспокоит. На первой встрече можно рассказать, что изменилось в вашей жизни, задать вопросы и вместе со специалистом обсудить, какая поддержка вам подходит.';
 const reportNote='Результаты не являются диагнозом. Диагноз устанавливает врач при клиническом интервью.';
 function extraEntry(){return '<button type="button" class="button secondary extra-launch" data-action="start-mood">'+(moodSession.completedAt?'Результаты BDI-IA + GAD-7':moodSession.resume?'Продолжить BDI-IA + GAD-7':'BDI-IA + GAD-7')+'</button>'}
 function welcome(){return `<section class="screen" aria-labelledby="screen-title"><div class="entry-room"><div class="entry-photo" role="img" aria-label="Монстера в каменном горшке у известковой стены в утреннем солнце"></div><div class="welcome"><div class="welcome-copy"><div class="eyebrow">В своём ритме</div><h1 id="screen-title" tabindex="-1"><span class="word"><span style="--i:0">Время</span></span> <span class="word"><span style="--i:1">прислушаться</span></span><br><span class="word"><span style="--i:2"><em>к себе.</em></span></span></h1><p class="intro muted">Несколько простых опросников, чтобы лучше понять своё состояние и подготовиться к разговору с врачом.</p><p class="meta">5 опросников · ${mainScales.reduce((n,q)=>n+q.questions.length,0)} вопросов · В своём ритме</p><ul class="garden-chips" aria-label="Об опросниках"><li class="garden-chip chip-private"><svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M10 2 3.5 5v4.5c0 4 3.4 6.8 6.5 8 3.1-1.2 6.5-4 6.5-8V5L10 2Z"/><path d="m7 9.5 2 2 4-4" stroke-linecap="round" stroke-linejoin="round"/></svg>Анонимно</li><li class="garden-chip chip-time"><svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="10" cy="10" r="7"/><path d="M10 5.5V10l3 2" stroke-linecap="round"/></svg>10–15 минут</li><li class="garden-chip chip-open"><span class="chip-dot" aria-hidden="true"></span>Без регистрации</li></ul><div class="entry-actions"><button class="button primary magnetic" data-action="start">${mainSession.completedAt?'Посмотреть результаты':mainSession.resume?'Продолжить заполнение' :'Начать'} ${arrow}</button>${extraEntry()}</div>${state.resume&&!state.completedAt?`<p class="resume-note">Заполнено ${answeredCount()} из ${totalQuestions}. Ваши ответы сохранены в этой вкладке.</p>`:''}<div class="private">${lock} Ответы остаются только в этой вкладке.</div></div></div>${LiquidLightQuote()}</div>${careInformation()}${demoNotice()}</section>`}
 
 function breath(){const q=scales[state.scale];return `<section class="screen" aria-labelledby="screen-title">${progress()}<div class="breath glass">${botanical(q.flower||q.id)}<div class="eyebrow">Пауза · ${state.scale+1} из ${scales.length} · ${esc(q.name)}</div><h2 id="screen-title" tabindex="-1">${esc(q.title)}</h2><p class="breath-description">${esc(q.description)}</p><p class="instruction">${esc(wording(q.instruction))}</p>${readiness(q)?'<div class="notice">В этом разделе ещё не добавлен подтверждённый бланк. Можно проверить навигацию; баллы по заглушкам не рассчитываются.</div>':''}<p class="muted" style="font-size:11px">${q.questions.length} вопросов · Можно вернуться к любому ответу</p><div class="navigation"><button class="text-button" data-action="back"><span>← Назад</span></button><button class="button primary" data-action="continue">Продолжить ${arrow}</button></div></div></section>`}
-function question(itemIndex=state.item){const q=scales[state.scale],item=q.questions[itemIndex],selected=state.answers[q.id][itemIndex];return `<section class="screen" aria-labelledby="screen-title">${progress()}<div class="question glass ${Number.isInteger(selected)?'has-answer':''}"><div class="question-content"><div class="eyebrow"><span>${esc(q.name)}</span><span>Вопрос ${itemIndex+1} из ${q.questions.length}</span></div>${readiness(q)?'<span class="demo-tag">ПРЕДПРОСМОТР · ТЕКСТ ТРЕБУЕТ ПРОВЕРКИ</span>':''}<h2 id="screen-title" tabindex="-1">${esc(wording(item.text))}</h2><p class="question-context">${esc(q.id==='gad'?'За последние две недели':q.id==='bdi'?'Выберите одно утверждение.':q.id==='hads'?'За последнюю неделю':q.id==='asrs5'?'За последние 6 месяцев':q.id==='hcl8'?'Один и тот же период необычного подъёма в прошлом':'Ориентируйтесь на то, что обычно для вас')}</p><div class="answers" role="radiogroup" aria-labelledby="screen-title" aria-describedby="answer-hint">${item.options.map((o,i)=>`<button type="button" class="answer" style="--i:${i}" role="radio" aria-checked="${selected===i}" tabindex="${selected===i||(selected===null&&i===0)?0:-1}" data-answer="${i}"><span class="radio"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m3 8 3 3 7-7"/></svg></span><span class="answer-text">${esc(wording(o.label))}</span><span class="key" aria-hidden="true">${i+1}</span></button>`).join('')}</div><p class="hint" id="answer-hint" aria-live="polite"></p><div class="navigation"><button class="text-button" data-action="back"><span>← Назад</span></button><button class="button primary next" data-action="next">${state.scale===scales.length-1&&itemIndex===q.questions.length-1?'К результатам':'Далее'} ${arrow}</button></div></div></div></section>`}
-function resultPage(){const data=results();return `<section class="screen results" aria-label="Результаты опросников">${bloomStory()}<div class="report-body"><div class="result-heading" id="results-summary"><div class="eyebrow">Вы сделали первый шаг</div><h2 id="screen-title" tabindex="-1">Результаты скрининговых опросников</h2><div class="print-date">${esc(reportDate())}</div></div><div class="result-actions bloom-result-actions"><button class="button primary" data-action="copy">Скопировать результат ${arrow}</button><button class="button secondary" data-action="print">Скачать PDF</button><button class="button secondary" data-action="email-doctor">Отправить на почту</button><button class="button secondary" data-action="telegram-doctor">Отправить в Telegram</button></div><div class="glass" id="telegram-send-panel" hidden style="margin:12px 0;padding:16px"><p style="font-size:13px;margin-bottom:12px">Вставьте скопированный результат в личный чат врача и нажмите «Отправить». Если копирование не удалось, воспользуйтесь полем для ручного копирования ниже.</p><a class="button primary" href="${DOCTOR_TELEGRAM}" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Открыть чат @mr_atton</a></div><div class="results-grid">${data.map((r,i)=>`<article class="result-card glass ${r.high?'warm':''} ${r.available?'':'unavailable'}" style="--i:${i}" data-result="${i}"><div class="ring" aria-hidden="true"><svg viewBox="0 0 80 80"><circle class="ring-track" cx="40" cy="40" r="34"/><circle class="ring-value" cx="40" cy="40" r="34" pathLength="100"/></svg><div class="ring-number"><span class="counter">${r.available?'0':'—'}</span><small>${r.available?'из '+formatScore(r.max):'нет балла'}</small></div></div><div><h3>${esc(r.scale)}${r.scale==='HADS'?' · '+esc(r.title):''}</h3><p class="metric">${esc(r.scale==='HADS'?'Диапазон 0–21':r.title)}${r.available?`<span class="sr-only">. ${formatScore(r.total)} из ${formatScore(r.max)} баллов.</span>`:''}</p><div class="bar" aria-hidden="true"><div class="bar-fill"></div></div></div></article>`).join('')}</div>${data.some(r=>!r.available)?'<div class="notice">Это демонстрация интерфейса, а не результат клинического скрининга. Неиспользуемые баллы не заменяются нулями.</div>':''}<div class="copy-panel glass" id="copy-panel" hidden><label for="manual-copy">Автоматическое копирование недоступно. Выделите текст и скопируйте вручную.</label><textarea id="manual-copy" readonly></textarea></div><p class="result-note">${reportNote}</p><p class="result-note">PDF содержит заполненные бланки. Сохраните файл в окне печати и приложите его к письму или сообщению.</p><div class="restart"><button class="text-button" data-action="home"><span>На главную</span></button><br><button class="text-button" data-action="restart"><span>Пройти заново</span></button><div class="restart-confirm glass" id="restart-confirm" hidden>Начать заново? Текущие ответы будут удалены.<div><button class="button secondary" data-action="cancel-restart">Остаться</button><button class="button primary" data-action="confirm-restart">Начать заново</button></div></div></div></div></section>`}
+function question(itemIndex=state.item){const q=scales[state.scale],item=q.questions[itemIndex],selected=state.answers[q.id][itemIndex];return `<section class="screen" aria-labelledby="screen-title">${progress()}<div class="question glass ${Number.isInteger(selected)?'has-answer':''}"><div class="question-content"><div class="eyebrow"><span>${esc(q.name)}</span><span>Вопрос ${itemIndex+1} из ${q.questions.length}</span></div>${readiness(q)?'<span class="demo-tag">ПРЕДПРОСМОТР · ТЕКСТ ТРЕБУЕТ ПРОВЕРКИ</span>':''}<h2 id="screen-title" tabindex="-1">${esc(wording(item.text))}</h2><p class="question-context">${esc(q.id==='gad'?'За последние две недели':q.id==='bdi'?'Выберите одно утверждение.':q.id==='hads'?'За последнюю неделю':q.id==='asrs5'?'За последние 6 месяцев':q.id==='hcl8'?'Один и тот же период необычного подъёма в прошлом':'Ориентируйтесь на то, что обычно для вас')}</p><div class="answers" role="radiogroup" aria-labelledby="screen-title" aria-describedby="answer-hint">${item.options.map((o,i)=>`<button type="button" class="answer" style="--i:${i}" role="radio" aria-checked="${selected===i}" tabindex="${selected===i||(selected===null&&i===0)?0:-1}" data-answer="${i}"><span class="radio"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m3 8 3 3 7-7"/></svg></span><span class="answer-text">${esc(wording(o.label))}</span></button>`).join('')}</div><p class="hint" id="answer-hint" aria-live="polite"></p><div class="navigation"><button class="text-button" data-action="back"><span>← Назад</span></button><button class="button primary next" data-action="next">${state.scale===scales.length-1&&itemIndex===q.questions.length-1?'К результатам':'Далее'} ${arrow}</button></div></div></div></section>`}
+function resultPage(){const data=results();return `<section class="screen results" aria-label="Результаты опросников">${bloomStory()}<div class="report-body"><div class="result-heading" id="results-summary"><div class="eyebrow">Вы сделали первый шаг</div><h2 id="screen-title" tabindex="-1">Результаты скрининговых опросников</h2><div class="print-date">${esc(reportDate())}</div></div><div class="result-actions bloom-result-actions"><button class="button primary" data-action="copy">Скопировать результат ${arrow}</button><button class="button secondary" data-action="print">Скачать PDF</button><button class="button secondary" data-action="email-doctor">Отправить на почту</button><button class="button secondary" data-action="telegram-doctor">Отправить в Telegram</button></div><div class="glass" id="telegram-send-panel" hidden style="margin:12px 0;padding:16px"><p style="font-size:13px;margin-bottom:12px">Вставьте скопированный результат в личный чат врача и нажмите «Отправить». Если копирование не удалось, воспользуйтесь полем для ручного копирования ниже.</p><a class="button primary" href="${DOCTOR_TELEGRAM}" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Открыть чат @mr_atton</a></div><div class="results-grid">${data.map((r,i)=>`<article class="result-card glass ${r.high?'warm':''} ${r.available?'':'unavailable'}" style="--i:${i}" data-result="${i}"><div class="ring" aria-hidden="true"><svg viewBox="0 0 80 80"><circle class="ring-track" cx="40" cy="40" r="34"/><circle class="ring-value" cx="40" cy="40" r="34" pathLength="100"/></svg><div class="ring-number"><span class="counter">${r.available?'0':'—'}</span><small>${r.available?'из '+formatScore(r.max):'нет балла'}</small></div></div><div><h3>${esc(r.scale)}${r.scale==='HADS'?' · '+esc(r.title):''}</h3><p class="metric">${esc(r.scale==='HADS'?'Диапазон 0–21':r.title)}${r.available?`<span class="sr-only">. ${formatScore(r.total)} из ${formatScore(r.max)} баллов.</span>`:''}</p><div class="bar" aria-hidden="true"><div class="bar-fill"></div></div></div></article>`).join('')}</div>${data.some(r=>!r.available)?'<div class="notice">Это демонстрация интерфейса, а не результат клинического скрининга. Неиспользуемые баллы не заменяются нулями.</div>':''}<div class="copy-panel glass" id="copy-panel" hidden><label for="manual-copy">Автоматическое копирование недоступно. Выделите текст и скопируйте вручную.</label><textarea id="manual-copy" readonly></textarea></div><p class="result-note">${reportNote}</p><p class="result-note care-note">${careNote}</p><p class="result-note">PDF содержит заполненные бланки. Сохраните файл в окне печати и приложите его к письму или сообщению.</p><div class="restart"><button class="text-button" data-action="home"><span>На главную</span></button><br><button class="text-button" data-action="restart"><span>Пройти заново</span></button><div class="restart-confirm glass" id="restart-confirm" hidden>Начать заново? Текущие ответы будут удалены.<div><button class="button secondary" data-action="cancel-restart">Остаться</button><button class="button primary" data-action="confirm-restart">Начать заново</button></div></div></div></div></section>`}
 // Переходы ограничены содержимым. Листва, свет и стекло не пересоздаются.
-const transitionAnimations=new Set(),questionHeightCache=new Map();
+const transitionAnimations=new Set();
 
 const advanceTimers=new WeakMap();
 function illuminateAdvance(button){
@@ -2168,7 +2229,7 @@ function syncPhoneDock(){
  dock.classList.toggle('has-answer',ready);
  document.getElementById('phone-next-label').textContent=state.scale===scales.length-1&&state.item===q.questions.length-1?'К результатам':'Далее';
 }
-phoneLayout.addEventListener('change',()=>{conservatory.sync();syncPhoneDock();questionHeightCache.clear();if(state.screen==='question'&&!state.busy)stabilizeQuestion()});
+phoneLayout.addEventListener('change',()=>{conservatory.sync();syncPhoneDock()});
 // Тихая пауза после выбора и разнесённое появление текста: стекло остаётся неподвижным.
 const MOTION={out:600,in:1320,answer:1100,overlap:410,stagger:45,easing:'cubic-bezier(.4,0,.2,1)'};
 
@@ -2177,21 +2238,6 @@ function announceScreen(){
   const current=stage.lastElementChild;
   current?.querySelector(document.body.dataset.view==='cover'?'#bloom-title':'#screen-title')?.focus({preventScroll:true});
   announcer.textContent=state.screen==='question'?`${scales[state.scale].name}. Вопрос ${state.item+1} из ${scales[state.scale].questions.length}.`:state.screen==='results'?'Опрос завершён. Страница результатов.':state.screen==='breath'?`${scales[state.scale].name}. Инструкция.`:state.screen==='profile'?(state===moodSession?'Укажите пол.':'Укажите пол и возраст.'):'Начало опроса.';
-}
-function stabilizeQuestion(){
-  const card=stage.lastElementChild?.querySelector('.question');if(!card)return;
-  const width=Math.round(card.getBoundingClientRect().width);if(!width)return;
-  const key=scales[state.scale].id+':'+width+':'+(document.fonts?.status||'ready');
-  let height=questionHeightCache.get(key);
-  if(!height){
-    const measure=document.createElement('div');measure.className='question-measure';measure.setAttribute('aria-hidden','true');measure.inert=true;measure.style.width=width+'px';
-    const template=document.createElement('template');
-    scales[state.scale].questions.forEach((_,i)=>{template.innerHTML=question(i);const clone=template.content.querySelector('.question');clone.style.minHeight='0';measure.append(clone)});
-    document.body.append(measure);
-    height=Math.ceil(Math.max(...[...measure.children].map(child=>child.getBoundingClientRect().height)));
-    measure.remove();questionHeightCache.set(key,height);
-  }
-  card.style.minHeight=height+'px';
 }
 function render(focus=true,append=false){
   fiveMovements.clear();
@@ -2207,7 +2253,6 @@ function render(focus=true,append=false){
   if(stage.firstElementChild||state.screen!=='welcome')template.content.querySelector('.screen').classList.add('settled');
   if(append)stage.append(template.content);else stage.replaceChildren(template.content);
   syncPhoneDock();updateJourney();
-  if(state.screen==='question')stabilizeQuestion();
   if(state.screen==='results')animateResults();
   syncBloomStory();syncProgressBranch();conservatory.sync();
   if(focus)announceScreen();
@@ -2293,7 +2338,7 @@ function choose(index){
   state.answers[q.id][state.item]=index;
   stage.querySelectorAll('[data-answer]').forEach(button=>{const checked=Number(button.dataset.answer)===index;button.setAttribute('aria-checked',String(checked));button.tabIndex=checked?0:-1;});
   const card=stage.querySelector('.question');card.classList.remove('shake','has-answer');void card.offsetWidth;card.classList.add('has-answer');document.getElementById('answer-hint').textContent='';updateProgress();syncPhoneDock();updateJourney();
-  if(changed)fiveMovements.play(q.flower||q.id,card,card.querySelector('[aria-checked="true"]'));
+  if(changed)fiveMovements.play(q.flower||q.id,card.querySelector('[aria-checked="true"]'));
 }
 function updateProgress(){syncProgressBranch()}
 // The Five Movements · Пять движений природы.
@@ -2315,83 +2360,42 @@ function createFiveMovements() {
     'data:image/png;base64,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'];
   const active=new Set();
   const between=(min,max)=>min+(max-min)*Math.random();
-  const bound=(x,min,max)=>Math.max(min,Math.min(max,x));
-  const turn=2*Math.PI;
   function clear(){
     for(const motion of active)motion.cancel();
     active.clear();host.replaceChildren();
   }
-  // Обе полосы физически обрезают изображения на границе читаемой области.
-  // На телефоне используем свободное поле до внешнего края вариантов ответа.
-  function lanes(card){
-    const rect=card.getBoundingClientRect();
-    const safe=innerWidth<830?card.querySelector('.question-content').getBoundingClientRect():rect;
-    const dock=document.getElementById('phone-dock');
-    const top=Math.max(0,document.querySelector('.header').getBoundingClientRect().bottom+4);
-    const bottom=Math.min(innerHeight,dock.hidden?innerHeight:dock.getBoundingClientRect().top-5);
-    if(bottom-top<55)return [];
-    return [true,false].map(left=>{
-      const edge=left?Math.floor(safe.left-5):Math.ceil(safe.right+5);
-      const width=Math.min(250,left?edge:innerWidth-edge);
-      if(width<10)return null;
-      const strip=document.createElement('div');strip.className='movement-margin';
-      strip.style.cssText='left:'+(left?edge-width:edge)+'px;top:'+top+'px;width:'+width+'px;height:'+(bottom-top)+'px';
-      host.append(strip);return {strip,width,height:bottom-top,top,left};
-    }).filter(Boolean);
-  }
-  function trajectory(id,t,p){
-    const arc=Math.sin(Math.PI*t),flutter=Math.sin(p.phase+t*p.frequency);
-    // x — расстояние от внутреннего края полосы, y — высота в ней.
-    switch(id){
-      case 'hads':return [p.x+p.travel*(.8*t+.2*t*t),p.y-p.rise*(.62*arc+.28*t)+p.sway*flutter*t];
-      case 'aq10':{
-        const lift=Math.sin(Math.PI*Math.pow(t,.86));
-        return [p.x+p.travel*(1-Math.exp(-p.drag*t))/(1-Math.exp(-p.drag)),p.y-p.rise*lift+.19*p.rise*t*t];
-      }
-      case 'asrs5':return [p.x+p.sway*(flutter-Math.sin(p.phase))+.14*p.travel*t,p.y+p.travelY*(.3*t+.7*t*t)];
-      case 'bis':return [p.x+p.sway*(Math.sin(p.phase+3*t)-Math.sin(p.phase))+.22*p.travel*t,p.y-p.rise*(1-Math.exp(-p.drag*t))/(1-Math.exp(-p.drag))];
-      default:{
-        const angle=p.phase+t*turn*1.12;
-        return [p.x+p.sway*Math.sin(angle)*(1-.22*t),p.y+p.travelY*t+p.sway*.42*Math.cos(angle)];
-      }
-    }
-  }
-  function play(id,card,button){
+  function play(id,button){
     clear();
     const movement=movements[id];
-    if(!movement||!card||reduce()||document.hidden||!Element.prototype.animate)return;
-    const margins=lanes(card);if(!margins.length)return;
-    const contact=button.getBoundingClientRect();
-    const offset=Math.random()<.5?0:1;
+    if(!movement||!button||reduce()||document.hidden||!button.animate)return;
+    const rect=button.getBoundingClientRect();
+    const compact=innerWidth<760;
+    const originX=rect.right-(compact?17:25);
+    const originY=rect.top+rect.height*.5;
+    const reach=Math.min(compact?75:162,innerWidth-originX+18);
     for(let i=0;i<movement.count;i++){
-      const side=margins[(i+offset)%margins.length],{strip,width:w,height:h}=side;
-      const scale=between(.72,1.14),size=Math.min(w*.83,movement.size*scale);
-      const radius=size/2,compact=w<65,room=Math.min(h*.48,165);
-      const contactY=contact.top+contact.height*.5-side.top;
-      const p={x:between(.16,.61)*w,y:bound(contactY+between(-.32,.32)*room,room*.8,h-room*.23),
-        travel:w*between(.55,.94),travelY:room*between(.65,1.3),rise:room*between(.58,1.05),
-        sway:Math.min(w*.20,27)*between(.55,1.2),phase:between(0,turn),frequency:between(3.6,6.7),drag:between(.75,1.95)};
-      if(id==='hads'||id==='aq10')p.x=between(-.18,.18)*size;
-      if(id==='aq10')p.y=h-between(2,Math.min(32,h*.08));
-      if(id==='asrs5')p.y=between(0,h*.25);
-      if(id==='bis')p.y=between(h*.54,h*.92);
-      if(id==='hcl8')p.y=between(h*.19,h*.53);
       const img=document.createElement('img');
-      img.className='field-specimen';img.alt='';img.draggable=false;img.src=pictures[movement.images[i%movement.images.length]];
-      img.style.width=size+'px';strip.append(img);
-      const roll=between(-36,34),spin=between(26,95)*(i%2?-1:1),tilt=between(16,68),peak=between(.59,.86);
-      const frames=Array.from({length:21},(_,j)=>{
-        const t=j/20,drift=t*t*(2-t),[x,y]=trajectory(id,drift,p);
-        const cx=side.left?w-x:x;
-        const rotation=roll+spin*t+tilt*.14*Math.sin(p.phase+5*t);
-        const fold=tilt*(.72*Math.sin(p.phase+p.frequency*t)+.20*Math.sin(p.phase+2.1*p.frequency*t));
-        const envelope=Math.max(0,Math.min(1,t/.19,(1-t)/.34));
-        const opacity=peak*envelope*envelope*(3-2*envelope);
-        return {offset:t,opacity,transform:'translate3d('+(cx-radius).toFixed(2)+'px,'+(y-radius).toFixed(2)+'px,0) rotate('+rotation.toFixed(1)+'deg) rotateY('+fold.toFixed(1)+'deg) skewX('+(2.4*Math.sin(t*turn+p.phase)).toFixed(2)+'deg) scale('+(1-.12*t).toFixed(3)+')'};
+      img.className='field-specimen';img.alt='';img.draggable=false;
+      img.src=pictures[movement.images[i%movement.images.length]];
+      const size=(compact?16:22)*between(.7,1.24);
+      img.style.width=size+'px';
+      img.style.left=(originX-size/2+between(-7,3))+'px';
+      img.style.top=(originY-size/2+between(-5,5))+'px';
+      host.append(img);
+      const travel=reach*between(.76,1.12),lift=between(16,compact?33:49);
+      const drop=between(-.55,.68)*lift,phase=between(0,Math.PI*2);
+      const spin=between(66,150)*(i%2?-1:1);
+      const frames=Array.from({length:19},(_,j)=>{
+        const t=j/18,drift=1-Math.pow(1-t,1.6),wave=Math.sin(Math.PI*t);
+        const x=travel*drift, y=-lift*wave+drop*t+5*Math.sin(phase+t*8)*wave;
+        const angle=18*Math.sin(phase+t*5)+spin*t;
+        const fold=58*Math.sin(phase+7*t);
+        return {offset:t,opacity:.94*Math.max(0,Math.min(t/.12,1,(1-t)/.34)),
+          transform:`translate3d(${x}px,${y}px,0) rotate(${angle}deg) rotateY(${fold}deg) scale(${1-.18*t})`};
       });
-      const animation=img.animate(frames,{duration:between(1520,1770),delay:i*(compact?29:36),fill:'both',easing:'linear'});
-      active.add(animation);
-      animation.finished.then(()=>{active.delete(animation);img.remove();if(!strip.childElementCount)strip.remove();},()=>{});
+      const motion=img.animate(frames,{duration:between(990,1440),delay:i*38,fill:'both',easing:'linear'});
+      active.add(motion);
+      motion.finished.then(()=>{active.delete(motion);img.remove()},()=>{});
     }
   }
   return {play,clear};
@@ -2407,19 +2411,29 @@ function scoreLine(r){
  const name=r.scale+(r.scale==='HADS'?' · '+r.title:'');
  return name+': '+(r.available?formatScore(r.total)+' / '+formatScore(r.max)+' баллов.':'балл не рассчитан.');
 }
-function reportText(){return [reportTitle,'',...results().map(scoreLine),'',reportNote].join('\n')}
+function reportText(){
+ return [reportTitle,'',...results().map(scoreLine),'',reportNote,careNote,'','Канал врача в Telegram · '+channelURL].join('\n');
+}
 function formSection(name,pairs){
  return '<section><h2>'+esc(name)+'</h2><ol>'+pairs.map(([q,a])=>'<li><strong>'+esc(q)+'</strong><div>'+esc(a)+'</div></li>').join('')+'</ol></section>';
 }
 function prepareForms(){
  document.getElementById('answers-print')?.remove();
  const sheet=document.createElement('article');sheet.id='answers-print';
- let forms='';
- for(const q of scales)forms+=formSection(q.name,q.questions.map((item,i)=>{
+ const forms=scales.map(q=>formSection(q.name,q.questions.map((item,i)=>{
    const choice=item.options[state.answers[q.id][i]];
    return [wording(item.text),choice?wording(choice.label):'Ответ отсутствует'];
- }));
- sheet.innerHTML='<h1>'+esc(reportTitle)+'</h1>'+results().map(scoreLine).map(line=>'<p>'+esc(line)+'</p>').join('')+'<p>'+esc(reportNote)+'</p>'+forms;
+ }))).join('');
+ const scores=results().map(r=>{
+   const label=r.scale+(r.scale==='HADS'?' · '+r.title:'');
+   const value=r.available?formatScore(r.total)+' / '+formatScore(r.max):'Балл не рассчитан';
+   return '<tr><th scope="row">'+esc(label)+'</th><td>'+esc(value)+'</td></tr>';
+ }).join('');
+ sheet.innerHTML=`<div class="paper-brand"><div><b>Первый шаг</b>Врач-психиатр, психотерапевт А. А. Красноглазов</div><div class="paper-date">${esc(reportDate())}</div></div>
+ <h1>${esc(reportTitle)}</h1><table class="paper-scores" aria-label="Итоговые баллы"><tbody>${scores}</tbody></table>
+ <div class="paper-note"><p>${esc(reportNote)}</p><p>${esc(careNote)}</p></div>
+ ${forms}<footer>Канал врача в Telegram · <a href="${esc(channelURL)}">${esc(channelURL)}</a></footer>`;
+ sheet.querySelector('.paper-brand').prepend(document.querySelector('.physician-seal').cloneNode(false));
  document.body.append(sheet);document.body.classList.add('printing-answers');
 }
 function printForms(){prepareForms();window.print()}
@@ -2675,8 +2689,6 @@ stage.addEventListener('keydown',event=>{
   if(event.key==='Enter'&&focused&&state.answers[q.id][state.item]===Number(focused.dataset.answer)){event.preventDefault();next();}
   else if(event.key==='Enter'&&event.target.id==='screen-title'){event.preventDefault();next();}
 });
-let resizeTimer;window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(state.screen==='question'&&!state.busy)stabilizeQuestion()},180)},{passive:true});
-document.fonts?.addEventListener('loadingdone',()=>{questionHeightCache.clear();if(state.screen==='question'&&!state.busy)stabilizeQuestion()});
 // Молодой лист раскрывается только при первом посещении главного экрана.
 if(reduce())root.classList.add('garden-established');
 document.addEventListener('animationend',event=>{if(event.animationName==='young-leaf-unfurl')root.classList.add('garden-established')});
