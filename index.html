@@ -881,6 +881,10 @@ html.calm :is(.question .navigation,#phone-dock) .step-control:active:enabled{tr
  .entry-room .liquid-light-quote figcaption {margin-top:4px}
  body[data-view="welcome"] .important {margin-top:6px;padding:5px 11px}
 }
+@media screen and (max-height:680px) and (max-width:360px) {
+ .entry-room .garden-chip svg,.entry-room .garden-chip .chip-dot {display:none}
+ .entry-room .garden-chips {gap:3px}
+}
 @media screen and (min-width:761px),print {
  .score-sheet{display:contents}
  .score-sheet::before,.score-sheet::after,.score-sheet>.edge-light{display:none}
