@@ -940,6 +940,14 @@ html.calm :is(.question .navigation,#phone-dock) .step-control:active:enabled{tr
  }
 }
 </style>
+<style>
+.pdf-dialog{width:min(24rem,calc(100% - 32px));max-height:85dvh;overflow:auto;margin:auto;padding:22px;border:1px solid #a5b8a6;border-radius:20px;background:#f6f5ea;color:#163d30}
+.pdf-dialog::backdrop{background:#173e3257}
+.pdf-dialog h2{font:500 26px/1.15 Georgia,serif}
+.pdf-dialog p{margin:12px 0 16px;font-size:14px;line-height:1.45}
+.pdf-options{display:grid;gap:8px}.pdf-options .button{justify-content:center;min-height:44px;text-decoration:none}
+.pdf-dialog [hidden]{display:none!important}.pdf-close{margin-top:10px;min-height:44px}
+</style>
 </head>
 <body>
 <!-- Векторный гербарий: общие определения не загружают внешние изображения. -->
@@ -2653,18 +2661,23 @@ function reportText(){
 function formSection(name,pairs){
  return '<section><h2>'+esc(name)+'</h2><ol>'+pairs.map(([q,a])=>'<li><strong>'+esc(q)+'</strong><div>'+esc(a)+'</div></li>').join('')+'</ol></section>';
 }
+function reportData(){
+ const forms=scales.map(q=>({name:q.name,pairs:q.questions.map((item,i)=>{
+   const choice=item.options[state.answers[q.id][i]];
+   return [wording(item.text),choice?wording(choice.label):'Ответ отсутствует'];
+ })}));
+ const scores=results().map(r=>({
+   label:r.scale+(r.scale==='HADS'?' · '+r.title:''),
+   value:r.available?formatScore(r.total)+' / '+formatScore(r.max):'Балл не рассчитан'
+ }));
+ return {title:reportTitle,date:reportDate(),note:reportNote,care:careNote,channel:channelURL,forms,scores};
+}
 function prepareForms(){
  document.getElementById('answers-print')?.remove();
  const sheet=document.createElement('article');sheet.id='answers-print';
- const forms=scales.map(q=>formSection(q.name,q.questions.map((item,i)=>{
-   const choice=item.options[state.answers[q.id][i]];
-   return [wording(item.text),choice?wording(choice.label):'Ответ отсутствует'];
- }))).join('');
- const scores=results().map(r=>{
-   const label=r.scale+(r.scale==='HADS'?' · '+r.title:'');
-   const value=r.available?formatScore(r.total)+' / '+formatScore(r.max):'Балл не рассчитан';
-   return '<tr><th scope="row">'+esc(label)+'</th><td>'+esc(value)+'</td></tr>';
- }).join('');
+ const report=reportData();
+ const forms=report.forms.map(form=>formSection(form.name,form.pairs)).join('');
+ const scores=report.scores.map(r=>'<tr><th scope="row">'+esc(r.label)+'</th><td>'+esc(r.value)+'</td></tr>').join('');
  sheet.innerHTML=`<div class="paper-brand"><div><b>Первый шаг</b>Врач-психиатр, психотерапевт А. А. Красноглазов</div><div class="paper-date">${esc(reportDate())}</div></div>
  <h1>${esc(reportTitle)}</h1><table class="paper-scores" aria-label="Итоговые баллы"><tbody>${scores}</tbody></table>
  <div class="paper-note"><p>${esc(reportNote)}</p><p>${esc(careNote)}</p></div>
@@ -2673,6 +2686,46 @@ function prepareForms(){
  document.body.append(sheet);document.body.classList.add('printing-answers');
 }
 function printForms(){prepareForms();window.print()}
+async function saveMobilePDF(){
+ const dialog=document.createElement('dialog');
+ dialog.className='pdf-dialog';dialog.setAttribute('aria-labelledby','pdf-title');
+ dialog.innerHTML='<h2 id="pdf-title">Сохранить PDF</h2><p role="status">Готовим файл с баллами и ответами…</p><div class="pdf-options"><a class="button primary" download hidden>Скачать PDF</a><button type="button" class="button secondary pdf-share" hidden>Поделиться файлом</button><button type="button" class="button secondary pdf-print" hidden>Открыть печать</button></div><button type="button" class="text-button pdf-close">Закрыть</button>';
+ const status=dialog.querySelector('[role=status]'),link=dialog.querySelector('a'),share=dialog.querySelector('.pdf-share');
+ let fileURL;
+ dialog.querySelector('.pdf-close').onclick=()=>dialog.close();
+ dialog.querySelector('.pdf-print').onclick=()=>{dialog.close();printForms()};
+ dialog.addEventListener('close',()=>{if(fileURL)URL.revokeObjectURL(fileURL);dialog.remove()},{once:true});
+ document.body.append(dialog);
+ dialog.showModal();
+ try{
+   const {createReport}=await import('./pdf-assets/mobile-report.mjs');
+   const image=document.querySelector('.physician-seal');
+   await image.decode();
+   if(!dialog.open)return;
+   const canvas=document.createElement('canvas');canvas.width=canvas.height=240;
+   canvas.getContext('2d').drawImage(image,0,0,240,240);
+   const blob=createReport(reportData(),canvas.toDataURL('image/png'));
+   fileURL=URL.createObjectURL(blob);
+   const date=(state.completedAt||new Date()).toLocaleDateString('ru-RU',{timeZone:'Europe/Moscow'});
+   const name='Первый шаг — результаты '+date+'.pdf';
+   link.href=fileURL;link.download=name;link.hidden=false;
+   status.textContent='Файл готов. Скачайте его на устройство.';
+   if(typeof File==='function' && navigator.canShare && navigator.share){
+     const data={files:[new File([blob],name,{type:'application/pdf'})]};
+     if(navigator.canShare(data)){
+       share.hidden=false;
+       status.textContent='Скачайте PDF или выберите папку через меню «Поделиться файлом».';
+       share.onclick=async()=>{try{await navigator.share(data)}catch(e){if(e.name!=='AbortError')status.textContent='Нажмите «Скачать PDF», чтобы сохранить файл.'}};
+     }
+   }
+ }catch{
+   if(!dialog.open)return;
+   if(!fileURL){
+     status.textContent='Не удалось подготовить файл. Попробуйте сохранить PDF через печать.';
+     dialog.querySelector('.pdf-print').hidden=false;
+   }
+ }
+}
 window.addEventListener('afterprint',()=>{document.body.classList.remove('printing-answers');document.getElementById('answers-print')?.remove()});
 function emailHref(){return `mailto:${DOCTOR_EMAIL}?subject=${encodeURIComponent(reportTitle)}&body=${encodeURIComponent(reportText())}`}
 function toast(message){clearTimeout(toastTimer);const node=document.getElementById('toast');node.textContent=message;node.classList.add('visible');toastTimer=setTimeout(()=>node.classList.remove('visible'),3500)}
@@ -2929,7 +2982,7 @@ document.addEventListener('click',event=>{
     void copyResults(text,reportTitle);
     window.open(chat,'_blank','noopener,noreferrer');
   }
-  if(action==='print')printForms();
+  if(action==='print'){if(phoneLayout.matches||navigator.maxTouchPoints>1)void saveMobilePDF();else printForms()}
   if(action==='restart')document.getElementById('restart-confirm').showModal();
   if(action==='cancel-restart')document.getElementById('restart-confirm').close();
   if(action==='confirm-restart'){document.getElementById('restart-confirm').close();navigate(reset,-1);}
