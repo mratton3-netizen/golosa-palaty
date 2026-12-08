@@ -863,6 +863,24 @@ html.calm :is(.question .navigation,#phone-dock) .step-control:active:enabled{tr
  body[data-view="welcome"] .important summary {min-height:28px}
  body[data-view="welcome"] .author-footer {font-size:11px}
 }
+@media screen and (max-height:680px) and (max-width:760px) {
+ body[data-view="welcome"] .shell {height:100dvh;grid-template-rows:auto minmax(0,1fr) auto;gap:4px;padding-block:max(5px,env(safe-area-inset-top)) max(5px,env(safe-area-inset-bottom))}
+ body[data-view="welcome"] .stage {display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain}
+ body[data-view="welcome"] .stage>.screen {flex:none;margin-block:auto}
+ .entry-room {gap:8px}
+ .entry-room .eyebrow {display:none}
+ .entry-room .intro {font-size:14px;line-height:1.35;margin-top:6px}
+ .entry-room .garden-chips {gap:4px;margin:6px 0}
+ .entry-room .garden-chip {padding:2px 5px;gap:4px;min-height:22px}
+ .entry-room .entry-actions {gap:5px}
+ .entry-room .route-choice {padding:6px 11px;font-size:15px;gap:6px}
+ .entry-room .route-choice small {font-size:12px}
+ .entry-room .liquid-light-quote {padding:8px 11px 8px 32px}
+ .entry-room .liquid-light-quote blockquote p {font-size:18px;line-height:1.18}
+ .entry-room .opening-quote {font-size:31px;left:9px}
+ .entry-room .liquid-light-quote figcaption {margin-top:4px}
+ body[data-view="welcome"] .important {margin-top:6px;padding:5px 11px}
+}
 @media screen and (min-width:761px),print {
  .score-sheet{display:contents}
  .score-sheet::before,.score-sheet::after,.score-sheet>.edge-light{display:none}
@@ -930,7 +948,7 @@ html.calm :is(.question .navigation,#phone-dock) .step-control:active:enabled{tr
 <div id="selection-effects" aria-hidden="true" inert></div>
 <nav id="phone-dock" class="phone-dock" aria-label="Переход между вопросами" hidden>
  <div class="phone-dock-inner">
-  <button type="button" class="step-control step-back" data-action="back">><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20 12H5m6-6-6 6 6 6"/></svg>Назад</button>
+  <button type="button" class="step-control step-back" data-action="back"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20 12H5m6-6-6 6 6 6"/></svg>Назад</button>
   <button type="button" class="step-control step-forward" data-action="next"><span id="phone-next-label">Далее</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button>
  </div>
 </nav>
