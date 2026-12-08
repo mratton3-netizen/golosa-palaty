@@ -696,6 +696,28 @@ body[data-room="entry"] .nature>.entry-window{background:#f0ecdf}
 .calm .results .ring-value {transition:none}
 @media(prefers-reduced-motion:reduce){.results .ring-value{transition:none}}
 </style>
+<style>
+@media screen {
+ .results .still-life-story {width:100%;left:auto;margin:0 auto clamp(16px,3vh,32px)}
+ .results .still-life-story .bloom-editorial {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr);align-items:center;padding:0 clamp(12px,4vw,48px);gap:10px;min-height:0}
+ .results .still-life-story .bloom-copy {margin:0;padding:0}
+ .results .still-life-story .bloom-title-mask {margin:0}
+ .results .still-life-story .bloom-title {font-size:clamp(32px,4.6vw,60px)}
+ .results .still-life-story .bouquet-visual {width:100%;height:clamp(155px,24vh,245px);margin:0;aspect-ratio:auto}
+ .results .still-life-story .morning-plate {width:100%;height:100%;object-fit:contain}
+ .report-tools {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,3vw,34px);margin:28px 0 0;padding:22px 0;border-block:1px solid #a3b5a1}
+ .report-tools section {min-width:0}
+ .report-tools h3 {font:500 clamp(21px,2.6vw,29px)/1.22 Georgia,serif;color:var(--ink)}
+ .report-tools p {margin:8px 0 13px;color:var(--muted);font-size:14px;line-height:1.55}
+ .report-tools .result-actions {display:flex;flex-wrap:wrap;justify-content:flex-start;margin:0;gap:8px}
+ .question .answer[aria-checked=true]::before,.question .answer[aria-checked=true] .radio,.question .answer[aria-checked=true] .radio svg {transition:none}
+}
+@media screen and (max-width:650px){
+ .results .still-life-story .bloom-editorial {grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);padding:0 6px}
+ .results .still-life-story .bouquet-visual {height:clamp(132px,35vw,182px)}
+ .report-tools {grid-template-columns:minmax(0,1fr)}
+}
+</style>
 </head>
 <body>
 <!-- Векторный гербарий: общие определения не загружают внешние изображения. -->
@@ -2110,7 +2132,6 @@ function bouquetSVG(){
 function createStillLifeController(host){
  const moving=host.querySelector('.moving-petals');
  const [back,front]=host.querySelectorAll('feDisplacementMap');
- const skip=host.querySelector('.bloom-skip');
  let frame=0,lastFrame=null,elapsed=0,visible=true,finished=false,disposed=false;
  const remaining=(t,delay,duration)=>1-botanicalEase(clamp01((t-delay)/duration));
  function stop(){
@@ -2134,20 +2155,14 @@ function createStillLifeController(host){
   if(document.hidden||!visible){stop();return}
   if(!finished&&!frame)frame=requestAnimationFrame(draw);
  }
- function jump(event){
-  event.preventDefault();settle();
-  document.body.dataset.view='report';
-  window.scrollTo({top:0,behavior:'instant'});
-  stage.querySelector('#screen-title').focus({preventScroll:true});
- }
  const observer=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{
   visible=entries[0].isIntersecting;update();
  }):null;
- observer?.observe(host);skip.addEventListener('click',jump);update();
- return {update,dispose(){disposed=true;stop();observer?.disconnect();skip.removeEventListener('click',jump)}};
+ observer?.observe(host);update();
+ return {update,dispose(){disposed=true;stop();observer?.disconnect()}};
 }
 
-function bloomStory(){return `<section class="bloom-story collection-story still-life-story" aria-labelledby="bloom-title"><div class="bloom-editorial"><div class="bloom-copy"><p class="bloom-kicker">Первый шаг <span aria-hidden="true">/</span> In bloom</p><div class="bloom-title-mask"><h2 class="bloom-title" id="bloom-title" tabindex="-1">Вы сделали<br>первый <em>шаг.</em></h2></div><p class="bloom-message">Вы уделили время своему психическому состоянию. Теперь можно посмотреть и сохранить результаты.</p><a class="bloom-skip" href="#results-summary">Перейти к результатам <span aria-hidden="true">↘</span></a><p class="bloom-footnote">Внимание к себе — начало понимания.</p></div><div class="bloom-visual bouquet-visual">${bouquetSVG()}</div></div></section>`}
+function bloomStory(){return `<section class="bloom-story collection-story still-life-story" aria-labelledby="bloom-title"><div class="bloom-editorial"><div class="bloom-copy"><div class="bloom-title-mask"><h2 class="bloom-title" id="bloom-title" tabindex="-1">Вы завершили <em>опрос.</em></h2></div></div><div class="bloom-visual bouquet-visual">${bouquetSVG()}</div></div></section>`}
 // Один rAF на композицию, готовые интерполяторы и ссылки на узлы без поиска в кадре.
 function syncBloomStory(){
  const screen=stage.lastElementChild,host=screen?.querySelector('.bloom-story')||null,specimen=screen?.querySelector('.flower-interlude')||null;
@@ -2209,7 +2224,10 @@ function welcome(){return `<section class="screen" aria-labelledby="screen-title
 
 function breath(){const q=scales[state.scale];return `<section class="screen" aria-labelledby="screen-title">${progress()}<div class="breath glass">${botanical(q.flower||q.id)}<div class="eyebrow">Пауза · ${state.scale+1} из ${scales.length} · ${esc(q.name)}</div><h2 id="screen-title" tabindex="-1">${esc(q.title)}</h2><p class="breath-description">${esc(q.description)}</p><p class="instruction">${esc(wording(q.instruction))}</p>${readiness(q)?'<div class="notice">В этом разделе ещё не добавлен подтверждённый бланк. Можно проверить навигацию; баллы по заглушкам не рассчитываются.</div>':''}<p class="muted" style="font-size:11px">${q.questions.length} вопросов · Можно вернуться к любому ответу</p><div class="navigation"><button class="text-button" data-action="back"><span>← Назад</span></button><button class="button primary" data-action="continue">Продолжить ${arrow}</button></div></div></section>`}
 function question(itemIndex=state.item){const q=scales[state.scale],item=q.questions[itemIndex],selected=state.answers[q.id][itemIndex];return `<section class="screen" aria-labelledby="screen-title">${progress()}<div class="question glass ${Number.isInteger(selected)?'has-answer':''}"><div class="question-content"><div class="eyebrow"><span>${esc(q.name)}</span><span>Вопрос ${itemIndex+1} из ${q.questions.length}</span></div>${readiness(q)?'<span class="demo-tag">ПРЕДПРОСМОТР · ТЕКСТ ТРЕБУЕТ ПРОВЕРКИ</span>':''}<h2 id="screen-title" tabindex="-1">${esc(wording(item.text))}</h2><p class="question-context">${esc(q.id==='gad'?'За последние две недели':q.id==='bdi'?'Выберите одно утверждение.':q.id==='hads'?'За последнюю неделю':q.id==='asrs5'?'За последние 6 месяцев':q.id==='hcl8'?'Один и тот же период необычного подъёма в прошлом':'Ориентируйтесь на то, что обычно для вас')}</p><div class="answers" role="radiogroup" aria-labelledby="screen-title" aria-describedby="answer-hint">${item.options.map((o,i)=>`<button type="button" class="answer" style="--i:${i}" role="radio" aria-checked="${selected===i}" tabindex="${selected===i||(selected===null&&i===0)?0:-1}" data-answer="${i}"><span class="radio"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m3 8 3 3 7-7"/></svg></span><span class="answer-text">${esc(wording(o.label))}</span></button>`).join('')}</div><p class="hint" id="answer-hint" aria-live="polite"></p><div class="navigation"><button class="text-button" data-action="back"><span>← Назад</span></button><button class="button primary next" data-action="next">${state.scale===scales.length-1&&itemIndex===q.questions.length-1?'К результатам':'Далее'} ${arrow}</button></div></div></div></section>`}
-function resultPage(){const data=results();return `<section class="screen results" aria-label="Результаты опросников">${bloomStory()}<div class="report-body"><div class="result-heading" id="results-summary"><div class="eyebrow">Вы сделали первый шаг</div><h2 id="screen-title" tabindex="-1">Результаты скрининговых опросников</h2><div class="print-date">${esc(reportDate())}</div></div><div class="result-actions bloom-result-actions"><button class="button primary" data-action="copy">Скопировать результат ${arrow}</button><button class="button secondary" data-action="print">Скачать PDF</button><button class="button secondary" data-action="email-doctor">Отправить на почту</button><button class="button secondary" data-action="telegram-doctor">Отправить в Telegram</button></div><div class="glass" id="telegram-send-panel" hidden style="margin:12px 0;padding:16px"><p style="font-size:13px;margin-bottom:12px">Вставьте скопированный результат в личный чат врача и нажмите «Отправить». Если копирование не удалось, воспользуйтесь полем для ручного копирования ниже.</p><a class="button primary" href="${DOCTOR_TELEGRAM}" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Открыть чат @mr_atton</a></div><div class="results-grid">${data.map((r,i)=>`<article class="result-card glass ${r.high?'warm':''} ${r.available?'':'unavailable'}" style="--score-fraction:${r.available?Math.min(1,Math.max(0,r.total/r.max)):0}" data-result="${i}"><div class="ring" aria-hidden="true"><svg viewBox="0 0 80 80"><circle class="ring-track" cx="40" cy="40" r="34"/><circle class="ring-value" cx="40" cy="40" r="34" pathLength="100"/></svg><div class="ring-number"><span class="counter">${r.available?formatScore(r.total):'—'}</span><small>${r.available?'из '+formatScore(r.max):'нет балла'}</small></div></div><div><h3>${esc(r.scale)}${r.scale==='HADS'?' · '+esc(r.title):''}</h3><p class="metric">${esc(r.scale==='HADS'?'Диапазон 0–21':r.title)}${r.available?`<span class="sr-only">. ${formatScore(r.total)} из ${formatScore(r.max)} баллов.</span>`:''}</p><div class="bar" aria-hidden="true"><div class="bar-fill"></div></div></div></article>`).join('')}</div>${data.some(r=>!r.available)?'<div class="notice">Это демонстрация интерфейса, а не результат клинического скрининга. Неиспользуемые баллы не заменяются нулями.</div>':''}<div class="copy-panel glass" id="copy-panel" hidden><label for="manual-copy">Автоматическое копирование недоступно. Выделите текст и скопируйте вручную.</label><textarea id="manual-copy" readonly></textarea></div><p class="result-note">${reportNote}</p><p class="result-note care-note">${careNote}</p><p class="result-note">PDF содержит заполненные бланки. Сохраните файл в окне печати и приложите его к письму или сообщению.</p><div class="restart"><button class="text-button" data-action="home"><span>На главную</span></button><br><button class="text-button" data-action="restart"><span>Пройти заново</span></button><div class="restart-confirm glass" id="restart-confirm" hidden>Начать заново? Текущие ответы будут удалены.<div><button class="button secondary" data-action="cancel-restart">Остаться</button><button class="button primary" data-action="confirm-restart">Начать заново</button></div></div></div></div></section>`}
+function resultPage(){const data=results();return `<section class="screen results" aria-label="Результаты опросников">${bloomStory()}<div class="report-body"><div class="result-heading" id="results-summary"><h2 id="screen-title" tabindex="-1">Результаты скрининговых опросников</h2><div class="print-date">${esc(reportDate())}</div></div><div class="results-grid">${data.map((r,i)=>`<article class="result-card glass ${r.high?'warm':''} ${r.available?'':'unavailable'}" style="--score-fraction:${r.available?Math.min(1,Math.max(0,r.total/r.max)):0}" data-result="${i}"><div class="ring" aria-hidden="true"><svg viewBox="0 0 80 80"><circle class="ring-track" cx="40" cy="40" r="34"/><circle class="ring-value" cx="40" cy="40" r="34" pathLength="100"/></svg><div class="ring-number"><span class="counter">${r.available?formatScore(r.total):'—'}</span><small>${r.available?'из '+formatScore(r.max):'нет балла'}</small></div></div><div><h3>${esc(r.scale)}${r.scale==='HADS'?' · '+esc(r.title):''}</h3><p class="metric">${esc(r.scale==='HADS'?'Диапазон 0–21':r.title)}${r.available?`<span class="sr-only">. ${formatScore(r.total)} из ${formatScore(r.max)} баллов.</span>`:''}</p><div class="bar" aria-hidden="true"><div class="bar-fill"></div></div></div></article>`).join('')}</div>${data.some(r=>!r.available)?'<div class="notice">Это демонстрация интерфейса, а не результат клинического скрининга. Неиспользуемые баллы не заменяются нулями.</div>':''}<p class="result-note">${reportNote}</p><p class="result-note care-note">${careNote}</p><div class="report-tools">
+<section aria-labelledby="save-heading"><h3 id="save-heading">Сохранить</h3><p>В PDF войдут итоговые баллы и заполненные бланки.</p><div class="result-actions"><button type="button" class="button primary" data-action="print">Сохранить в PDF</button><button type="button" class="button secondary" data-action="copy">Скопировать баллы</button></div></section>
+<section aria-labelledby="share-heading"><h3 id="share-heading">Поделиться с врачом</h3><p>В Telegram откроется чат @mr_atton с итоговыми баллами. Проверьте текст и нажмите «Отправить» в чате.</p><div class="result-actions"><button type="button" class="button primary" data-action="telegram-doctor">Открыть в Telegram</button><button type="button" class="button secondary" data-action="email-doctor">Подготовить письмо</button></div></section>
+</div><div class="copy-panel glass" id="copy-panel" hidden><label for="manual-copy">Автоматическое копирование недоступно. Выделите текст и скопируйте вручную.</label><textarea id="manual-copy" readonly></textarea></div><div class="restart"><button class="text-button" data-action="home"><span>На главную</span></button><br><button class="text-button" data-action="restart"><span>Пройти заново</span></button><div class="restart-confirm glass" id="restart-confirm" hidden>Начать заново? Текущие ответы будут удалены.<div><button class="button secondary" data-action="cancel-restart">Остаться</button><button class="button primary" data-action="confirm-restart">Начать заново</button></div></div></div></div></section>`}
 // Переходы ограничены содержимым. Листва, свет и стекло не пересоздаются.
 const transitionAnimations=new Set();
 
@@ -2234,20 +2252,19 @@ function syncPhoneDock(){
 }
 phoneLayout.addEventListener('change',()=>{conservatory.sync();syncPhoneDock()});
 // Тихая пауза после выбора и разнесённое появление текста: стекло остаётся неподвижным.
-const MOTION={out:600,in:1320,answer:1100,overlap:410,stagger:45,easing:'cubic-bezier(.4,0,.2,1)'};
+const MOTION={out:600,in:1320,overlap:410,easing:'cubic-bezier(.4,0,.2,1)'};
 
 function screenMarkup(){return state.screen==='welcome'?welcome():state.screen==='profile'?profileScreen():state.screen==='breath'?breath():state.screen==='question'?question():resultPage()}
 function announceScreen(){
   const current=stage.lastElementChild;
-  current?.querySelector(document.body.dataset.view==='cover'?'#bloom-title':'#screen-title')?.focus({preventScroll:true});
-  announcer.textContent=state.screen==='question'?`${scales[state.scale].name}. Вопрос ${state.item+1} из ${scales[state.scale].questions.length}.`:state.screen==='results'?'Опрос завершён. Страница результатов.':state.screen==='breath'?`${scales[state.scale].name}. Инструкция.`:state.screen==='profile'?(state===moodSession?'Укажите пол.':'Укажите пол и возраст.'):'Начало опроса.';
+  current?.querySelector(state.screen==='results'?'#bloom-title':'#screen-title')?.focus({preventScroll:true});
+  announcer.textContent=state.screen==='question'?`${scales[state.scale].name}. Вопрос ${state.item+1} из ${scales[state.scale].questions.length}.`:state.screen==='results'?'Опрос завершён. Страница результатов.':state.screen==='breath'?`${scales[state.scale].name}. Инструкция.`:state.screen==='profile'?'Укажите пол.':'Начало опроса.';
 }
 function render(focus=true,append=false){
   fiveMovements.clear();
   resultObserver?.disconnect();
-  const previousView=document.body.dataset.view;
   document.body.dataset.room=state.screen==='welcome'?'entry':['results','doctor'].includes(state.screen)?'daylight':'quiet';
-  document.body.dataset.view=state.screen==='results'?(previousView==='doctor'||previousView==='report'?'report':'cover'):state.screen;
+  document.body.dataset.view=state.screen;
   document.body.classList.toggle('show-results',['results','doctor'].includes(state.screen));
   // Авторская ссылка доступна только до заполнения и после завершения.
   document.getElementById('site-footer').hidden=!['welcome','results'].includes(state.screen);
@@ -2282,6 +2299,7 @@ function revealQuestionTop(card){
  if(top < -56&&!reduce())window.scrollTo({top:Math.max(0,window.scrollY+top-22),behavior:'smooth'});
 }
 async function morphQuestion(card,direction){
+ fiveMovements.clear();
  const outgoing=card.querySelector('.question-content');
  const template=document.createElement('template');template.innerHTML=question();
  const incoming=template.content.querySelector('.question-content');
@@ -2291,12 +2309,9 @@ async function morphQuestion(card,direction){
  if(Number.isInteger(state.answers[scales[state.scale].id][state.item]))card.classList.add('has-answer');
  updateJourney();revealQuestionTop(card);
  try{
-  const entrance=[{opacity:0},{opacity:1}];
   await Promise.all([
-   animateFlow(outgoing,[{opacity:1,transform:'translate3d(0,0,0)'},{opacity:0,transform:`translate3d(0,${-direction*6}px,0)`}],{duration:MOTION.out,easing:'cubic-bezier(.4,0,.6,1)'}),
-   animateFlow(incoming,entrance,{duration:MOTION.in,delay:MOTION.overlap}),
-   animateFlow(incoming.querySelector('h2'),[{transform:`translate3d(0,${direction*7}px,0)`},{transform:'translate3d(0,0,0)'}],{duration:MOTION.in,delay:MOTION.overlap}),
-   ...[...incoming.querySelectorAll('.answer')].map((answer,i)=>animateFlow(answer,[{opacity:0,transform:`translate3d(0,${direction*8}px,0)`},{opacity:1,transform:'translate3d(0,0,0)'}],{duration:MOTION.answer,delay:MOTION.overlap+130+i*MOTION.stagger}))
+   animateFlow(outgoing,[{opacity:1},{opacity:0}],{duration:100}),
+   animateFlow(incoming,[{opacity:0,transform:`translateY(${direction*4}px)`},{opacity:1,transform:'translateY(0)'}],{duration:240,delay:60})
   ]);
  }finally{outgoing.remove();incoming.inert=false;card.classList.remove('question-morph');announceScreen()}
 }
@@ -2678,7 +2693,13 @@ document.addEventListener('click',event=>{
   if(action==='continue'){if(Object.keys(validateProfile(state.profile)).length){navigate(()=>{state.screen='profile'});return}illuminateAdvance(event.target.closest('[data-action="continue"]'));navigate(()=>{state.screen='question';state.item=0})}
   if(action==='next')next();if(action==='back')back();if(action==='copy')copyResults();
   if(action==='email-doctor'&&state.screen==='results'&&state.completedAt&&window.confirm('Передать врачу итоговые баллы по электронной почте? Ваш почтовый адрес может раскрыть вашу личность. Отправку нужно подтвердить в почтовом приложении.')){window.location.href=emailHref();}
-  if(action==='telegram-doctor'&&state.screen==='results'&&state.completedAt&&window.confirm('Скопировать итоговые баллы для отправки врачу в Telegram? Ваш аккаунт может раскрыть вашу личность. Сообщение нужно отправить самостоятельно.')){document.getElementById('telegram-send-panel').hidden=false;copyResults();}
+  if(action==='telegram-doctor'&&state.screen==='results'&&state.completedAt){
+    const text=reportText();
+    const chat=new URL(DOCTOR_TELEGRAM);
+    chat.searchParams.set('text',text);
+    void copyResults(text);
+    window.open(chat.href,'_blank','noopener,noreferrer');
+  }
   if(action==='print')printForms();
   if(action==='restart'){document.getElementById('restart-confirm').hidden=false;stage.querySelector('[data-action="cancel-restart"]').focus();}
   if(action==='cancel-restart'){document.getElementById('restart-confirm').hidden=true;stage.querySelector('[data-action="restart"]').focus();}
