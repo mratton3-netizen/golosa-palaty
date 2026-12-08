@@ -2647,8 +2647,8 @@ function scoreLine(r){
  const name=r.scale+(r.scale==='HADS'?' · '+r.title:'');
  return name+': '+(r.available?formatScore(r.total)+' / '+formatScore(r.max)+' баллов.':'балл не рассчитан.');
 }
-function reportText(title=reportTitle){
- return [title,'',...results().map(scoreLine),'',reportNote,careNote,'','Канал врача в Telegram · '+channelURL].join('\n');
+function reportText(){
+ return [reportTitle+' 🫯',...results().map(scoreLine),reportNote,'Канал врача в Telegram · '+channelURL].join('\n\n');
 }
 function formSection(name,pairs){
  return '<section><h2>'+esc(name)+'</h2><ol>'+pairs.map(([q,a])=>'<li><strong>'+esc(q)+'</strong><div>'+esc(a)+'</div></li>').join('')+'</ol></section>';
@@ -2924,7 +2924,7 @@ document.addEventListener('click',event=>{
   if(action==='next')next();if(action==='back')back();if(action==='copy')copyResults();
   if(action==='email-doctor'&&state.screen==='results'&&state.completedAt&&window.confirm('Передать врачу итоговые баллы по электронной почте? Ваш почтовый адрес может раскрыть вашу личность. Отправку нужно подтвердить в почтовом приложении.')){window.location.href=emailHref();}
   if(action==='telegram-doctor'&&state.screen==='results'&&state.completedAt){
-    const text=reportText(reportTitle+' 🫯');
+    const text=reportText();
     const chat=DOCTOR_TELEGRAM+'?text='+encodeURIComponent(text);
     void copyResults(text,reportTitle);
     window.open(chat,'_blank','noopener,noreferrer');
