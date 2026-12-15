@@ -14,12 +14,13 @@ export function createReport(report, seal) {
   function pageHeader() {
     doc.setFillColor('#315e48');
     doc.rect(0,0,210,3,'F');
-    doc.addImage(seal,'PNG',left,10,17,17,'seal');
+    if(seal)doc.addImage(seal,'PNG',left,10,17,17,'seal');
+    const brandX=seal?left+21:left;
     doc.setTextColor(ink);
     doc.setFontSize(19);
-    doc.text('Первый шаг',left+21,18);
+    doc.text('Первый шаг',brandX,18);
     doc.setFontSize(9);
-    doc.text('Врач-психиатр, психотерапевт А. А. Красноглазов',left+21,24);
+    doc.text('Врач-психиатр, психотерапевт А. А. Красноглазов',brandX,24);
     doc.setTextColor(muted);
     doc.setFontSize(8);
     doc.text(report.date,right,33,{align:'right'});
