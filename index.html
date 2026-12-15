@@ -941,12 +941,48 @@ html.calm :is(.question .navigation,#phone-dock) .step-control:active:enabled{tr
 }
 </style>
 <style>
-.pdf-dialog{width:min(24rem,calc(100% - 32px));max-height:85dvh;overflow:auto;margin:auto;padding:22px;border:1px solid #a5b8a6;border-radius:20px;background:#f6f5ea;color:#163d30}
-.pdf-dialog::backdrop{background:#173e3257}
-.pdf-dialog h2{font:500 26px/1.15 Georgia,serif}
-.pdf-dialog p{margin:12px 0 16px;font-size:14px;line-height:1.45}
-.pdf-options{display:grid;gap:8px}.pdf-options .button{justify-content:center;min-height:44px;text-decoration:none}
-.pdf-dialog [hidden]{display:none!important}.pdf-close{margin-top:10px;min-height:44px}
+.mobile-pdf,.mobile-label{display:none}
+@media screen and (min-width:761px){.results .result-card h3 span:before{content:' · '}}
+@media screen and (max-width:760px), screen and (max-width:1024px) and (pointer:coarse) {
+ body[data-view="results"] .shell{height:auto;min-height:100svh;grid-template-rows:auto 1fr auto;gap:10px}
+ body[data-view="results"] .stage{grid-template-rows:auto}
+ body[data-view="results"] .stage>.results{grid-template-rows:auto 1fr auto;gap:12px}
+ .results>.completion-heading,.results>.report-body,.results>.finish-nav{grid-row:auto;width:100%;max-width:34rem;justify-self:center}
+ .results>.completion-heading{margin:0;text-align:center}
+ .results .bloom-title{font-size:clamp(25px,7vw,35px)}
+ .results>.report-body{max-height:none;overflow:visible;display:flex;flex-direction:column;justify-content:center;align-self:stretch;padding:0;background:transparent}
+ .results .score-sheet{margin:0;padding:14px 10px}
+ .results .score-sheet .results-grid{gap:8px 6px}
+ .results .score-sheet:not(.score-pair) .result-card{display:grid;grid-template-columns:clamp(46px,13vw,60px) minmax(0,1fr);gap:6px;padding:2px;justify-content:start}
+ .results .score-sheet:not(.score-pair) .ring{width:100%}
+ .results .score-sheet .result-card>div:last-child{max-width:none}
+ .results .score-sheet .result-card h3{font-size:clamp(13px,3.5vw,16px);line-height:1.22}
+ .results .score-sheet .result-card h3 span:before{content:none}
+ .results .score-sheet .result-card h3 span{display:block;font-weight:450;font-size:12px;margin-top:2px}
+ .results .report-body>.result-note,.results .care-details{padding-inline:12px;font-size:13px;line-height:1.4}
+ .results .care-details summary{padding-block:6px}
+ .results .report-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:14px 0 0;padding:12px;border-radius:19px;background:#f8f8eef0;border:1px solid #ffffffba}
+ .results .report-tools::before,.results .report-tools h3,.results .report-tools section>p,.results .report-tools [data-action="print"],.desktop-label{display:none}
+ .results .report-tools section,.results .report-tools .result-actions{display:contents}
+ .results .report-tools .button{display:flex;align-items:center;justify-content:center;min-height:44px;padding:8px 4px;font-size:13px;line-height:1.2;text-align:center;text-decoration:none}
+ .results .report-tools .button[data-action="print"],.results .report-tools [hidden]{display:none!important}
+ .results .report-tools .mobile-pdf{display:grid;grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:center}
+ .results .report-tools .mobile-pdf p,.results .report-tools .mobile-pdf strong,.results .report-tools .mobile-pdf .pdf-preview{grid-column:1/-1;text-align:center;margin:0}
+ .results .report-tools .mobile-pdf strong{font-size:17px}
+ .results .report-tools .mobile-pdf p{font-size:13px;line-height:1.35}
+ .results .report-tools .mobile-pdf .button{font-size:14px}
+ .mobile-pdf .pdf-preview{color:#154f3c;text-decoration:underline;text-underline-offset:3px;font-size:14px;padding:6px 0}
+ .mobile-label{display:inline}
+ .results .report-tools .text-label{grid-column:1/-1;text-align:center;font-size:13px;border-top:1px solid #204f352b;padding-top:9px}
+ .results .report-tools [data-action="telegram-doctor"]{background:#ffffffbf;color:#163d30;border:1px solid #cbd9cd}
+ .results .finish-nav .button{padding:8px 14px;min-height:44px}
+}
+@media screen and (max-width:360px){
+ .results .score-sheet:not(.score-pair) .result-card{display:flex;flex-direction:column}
+ .results .score-sheet:not(.score-pair) .ring{width:48px}
+ .results .score-sheet .result-card h3{text-align:center}
+ .results .report-tools .button{font-size:12px}
+}
 </style>
 </head>
 <body>
@@ -2451,9 +2487,17 @@ function welcome(){return `<section class="screen welcome-screen" aria-labelledb
 
 function breath(){const q=scales[state.scale];return `<section class="screen" aria-labelledby="screen-title">${progress()}<div class="breath glass">${botanical(q.flower||q.id)}<div class="eyebrow">Пауза · ${state.scale+1} из ${scales.length} · ${esc(q.name)}</div><h2 id="screen-title" tabindex="-1">${esc(q.title)}</h2><p class="breath-description">${esc(q.description)}</p><p class="instruction">${esc(wording(q.instruction))}</p>${readiness(q)?'<div class="notice">В этом разделе ещё не добавлен подтверждённый бланк. Можно проверить навигацию; баллы по заглушкам не рассчитываются.</div>':''}<p class="muted" style="font-size:11px">${q.questions.length} вопросов · Можно вернуться к любому ответу</p><div class="navigation"><button class="text-button" data-action="back"><span>← Назад</span></button><button class="button primary" data-action="continue">Продолжить ${arrow}</button></div></div></section>`}
 function question(itemIndex=state.item){const q=scales[state.scale],item=q.questions[itemIndex],selected=state.answers[q.id][itemIndex];return `<section class="screen" aria-labelledby="screen-title">${progress()}<div class="question glass ${Number.isInteger(selected)?'has-answer':''}"><div class="question-content"><div class="eyebrow"><span>${esc(q.name)}</span><span>Вопрос ${itemIndex+1} из ${q.questions.length}</span></div>${readiness(q)?'<span class="demo-tag">ПРЕДПРОСМОТР · ТЕКСТ ТРЕБУЕТ ПРОВЕРКИ</span>':''}<h2 id="screen-title" tabindex="-1">${esc(wording(item.text))}</h2><p class="question-context">${esc(q.id==='gad'?'За последние две недели':q.id==='bdi'?'Выберите одно утверждение.':q.id==='hads'?'За последнюю неделю':q.id==='asrs5'?'За последние 6 месяцев':q.id==='hcl8'?'Один и тот же период необычного подъёма в прошлом':'Ориентируйтесь на то, что обычно для вас')}</p><div class="answers" role="radiogroup" aria-labelledby="screen-title" aria-describedby="answer-hint">${item.options.map((o,i)=>`<button type="button" class="answer" style="--i:${i}" role="radio" aria-checked="${selected===i}" tabindex="${selected===i||(selected===null&&i===0)?0:-1}" data-answer="${i}"><span class="radio"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m3 8 3 3 7-7"/></svg></span><span class="answer-text">${esc(wording(o.label))}</span></button>`).join('')}</div><p class="hint" id="answer-hint" aria-live="polite"></p><div class="navigation"><button class="step-control step-back" data-action="back"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20 12H5m6-6-6 6 6 6"/></svg>Назад</button><button class="step-control step-forward" data-action="next">${state.scale===scales.length-1&&itemIndex===q.questions.length-1?'К результатам':'Далее'} ${arrow}</button></div></div></div></section>`}
-function resultPage(){const data=results();return `<section class="screen results" aria-label="Результаты опросников">${bloomStory()}<div class="report-body"><div class="score-sheet ${data.length===2?'score-pair':''}"><span class="edge-light" aria-hidden="true"></span><div class="result-heading" id="results-summary"><h2 id="screen-title" tabindex="-1">Результаты опросников</h2><div class="print-date">${esc(reportDate())}</div></div><div class="results-grid">${data.map((r,i)=>`<article class="result-card glass ${r.high?'warm':''} ${r.available?'':'unavailable'}" style="--score-fraction:${r.available?Math.min(1,Math.max(0,r.total/r.max)):0}" data-result="${i}"><div class="ring" aria-hidden="true"><svg viewBox="0 0 80 80"><circle class="ring-track" cx="40" cy="40" r="34"/><circle class="ring-value" cx="40" cy="40" r="34" pathLength="100"/></svg><div class="ring-number ${r.available&&formatScore(r.total).length>3?'wide-number':''}"><span class="counter">${r.available?formatScore(r.total):'—'}</span><small>${r.available?'из '+formatScore(r.max):'нет балла'}</small></div></div><div><h3>${esc(r.scale)}${r.scale==='HADS'?' · '+esc(r.title):''}</h3><p class="metric">${esc(r.scale==='HADS'?'Диапазон 0–21':r.title)}${r.available?`<span class="sr-only">. ${formatScore(r.total)} из ${formatScore(r.max)} баллов.</span>`:''}</p><div class="bar" aria-hidden="true"><div class="bar-fill"></div></div></div></article>`).join('')}</div></div>${data.some(r=>!r.available)?'<div class="notice">Это демонстрация интерфейса, а не результат клинического скрининга. Неиспользуемые баллы не заменяются нулями.</div>':''}<p class="result-note">${reportNote}</p><details class="care-details" ${matchMedia('(min-width:761px) and (min-height:700px)').matches?'open':''}><summary><span class="desktop-help">О первой встрече со специалистом</span><span class="compact-help">О шкалах и первой встрече</span></summary><dl class="compact-help scale-notes">${data.map(r=>`<div><dt>${esc(r.scale)}</dt><dd>${esc(r.title)}</dd></div>`).join('')}</dl><p class="result-note care-note">${careNote}</p></details><div class="report-tools">
-<section aria-labelledby="save-heading"><h3 id="save-heading">Сохранить</h3><p>PDF с баллами и ответами.</p><div class="result-actions"><button type="button" class="button primary" data-action="print">Сохранить в PDF</button><button type="button" class="button secondary" data-action="copy">Скопировать баллы</button></div></section>
-<section aria-labelledby="share-heading"><h3 id="share-heading">Поделиться с врачом</h3><p>Черновик для @mr_atton. Отправку подтвердите в чате.</p><div class="result-actions"><button type="button" class="button primary" data-action="telegram-doctor">Открыть в Telegram</button><button type="button" class="button secondary" data-action="email-doctor">Подготовить письмо</button></div></section>
+function resultPage(){const data=results();return `<section class="screen results" aria-label="Результаты опросников">${bloomStory()}<div class="report-body"><div class="score-sheet ${data.length===2?'score-pair':''}"><span class="edge-light" aria-hidden="true"></span><div class="result-heading" id="results-summary"><h2 id="screen-title" tabindex="-1">Результаты опросников</h2><div class="print-date">${esc(reportDate())}</div></div><div class="results-grid">${data.map((r,i)=>`<article class="result-card glass ${r.high?'warm':''} ${r.available?'':'unavailable'}" style="--score-fraction:${r.available?Math.min(1,Math.max(0,r.total/r.max)):0}" data-result="${i}"><div class="ring" aria-hidden="true"><svg viewBox="0 0 80 80"><circle class="ring-track" cx="40" cy="40" r="34"/><circle class="ring-value" cx="40" cy="40" r="34" pathLength="100"/></svg><div class="ring-number ${r.available&&formatScore(r.total).length>3?'wide-number':''}"><span class="counter">${r.available?formatScore(r.total):'—'}</span><small>${r.available?'из '+formatScore(r.max):'нет балла'}</small></div></div><div><h3>${esc(r.scale)}${r.scale==='HADS'?'<span>'+esc(r.title)+'</span>':''}</h3><p class="metric">${esc(r.scale==='HADS'?'Диапазон 0–21':r.title)}${r.available?`<span class="sr-only">. ${formatScore(r.total)} из ${formatScore(r.max)} баллов.</span>`:''}</p><div class="bar" aria-hidden="true"><div class="bar-fill"></div></div></div></article>`).join('')}</div></div>${data.some(r=>!r.available)?'<div class="notice">Это демонстрация интерфейса, а не результат клинического скрининга. Неиспользуемые баллы не заменяются нулями.</div>':''}<p class="result-note">${reportNote}</p><details class="care-details" ${matchMedia('(min-width:761px) and (min-height:700px)').matches?'open':''}><summary><span class="desktop-help">О первой встрече со специалистом</span><span class="compact-help">О шкалах и первой встрече</span></summary><dl class="compact-help scale-notes">${data.map(r=>`<div><dt>${esc(r.scale)}</dt><dd>${esc(r.title)}</dd></div>`).join('')}</dl><p class="result-note care-note">${careNote}</p></details><div class="report-tools"><div class="mobile-pdf">
+ <strong>PDF с баллами и ответами</strong>
+ <p role="status">Готовим документ…</p>
+ <a class="button primary" download hidden>Скачать PDF</a>
+ <button type="button" class="button primary pdf-share" hidden>Отправить PDF</button>
+ <a class="pdf-preview" target="_blank" rel="noopener" hidden>Открыть PDF</a>
+ <button type="button" class="button secondary pdf-print" hidden>Печать / Сохранить PDF</button>
+</div>
+<span class="mobile-label text-label">Только баллы</span>
+<section aria-labelledby="save-heading"><h3 id="save-heading">Сохранить</h3><p>PDF с баллами и ответами.</p><div class="result-actions"><button type="button" class="button primary" data-action="print">Сохранить в PDF</button><button type="button" class="button secondary" data-action="copy"><span class="desktop-label">Скопировать баллы</span><span class="mobile-label">Копировать</span></button></div></section>
+<section aria-labelledby="share-heading"><h3 id="share-heading">Поделиться с врачом</h3><p>Черновик для @mr_atton. Отправку подтвердите в чате.</p><div class="result-actions"><button type="button" class="button primary" data-action="telegram-doctor"><span class="desktop-label">Открыть в Telegram</span><span class="mobile-label">Telegram</span></button><button type="button" class="button secondary" data-action="email-doctor"><span class="desktop-label">Подготовить письмо</span><span class="mobile-label">Почта</span></button></div></section>
 </div><div class="copy-panel glass" id="copy-panel" hidden><label for="manual-copy">Автоматическое копирование недоступно. Выделите текст и скопируйте вручную.</label><textarea id="manual-copy" readonly></textarea></div></div><nav class="finish-nav" aria-label="После опроса"><button type="button" class="button secondary" data-action="home">На главную</button><button type="button" class="button secondary" data-action="restart">Пройти заново</button></nav><dialog id="restart-confirm" aria-labelledby="restart-title"><h3 id="restart-title">Пройти этот опрос заново?</h3><p>Текущие ответы этого маршрута будут удалены.</p><div><button type="button" class="button secondary" data-action="cancel-restart" autofocus>Остаться</button><button type="button" class="button primary" data-action="confirm-restart">Начать заново</button></div></dialog></section>`}
 // Переходы ограничены содержимым. Листва, свет и стекло не пересоздаются.
 const transitionAnimations=new Set();
@@ -2500,7 +2544,8 @@ function render(focus=true,append=false){
   if(stage.firstElementChild||state.screen!=='welcome')template.content.querySelector('.screen').classList.add('settled');
   if(append)stage.append(template.content);else stage.replaceChildren(template.content);
   syncPhoneDock();updateJourney();
-  if(state.screen==='results')animateResults();
+  releaseReport();
+  if(state.screen==='results'){animateResults();void prepareMobileReport()}
   syncBloomStory();syncProgressBranch();conservatory.sync();
   if(focus)announceScreen();
 }
@@ -2686,46 +2731,75 @@ function prepareForms(){
  document.body.append(sheet);document.body.classList.add('printing-answers');
 }
 function printForms(){prepareForms();window.print()}
-async function saveMobilePDF(){
- const dialog=document.createElement('dialog');
- dialog.className='pdf-dialog';dialog.setAttribute('aria-labelledby','pdf-title');
- dialog.innerHTML='<h2 id="pdf-title">Сохранить PDF</h2><p role="status">Готовим файл с баллами и ответами…</p><div class="pdf-options"><a class="button primary" download hidden>Скачать PDF</a><button type="button" class="button secondary pdf-share" hidden>Поделиться файлом</button><button type="button" class="button secondary pdf-print" hidden>Открыть печать</button></div><button type="button" class="text-button pdf-close">Закрыть</button>';
- const status=dialog.querySelector('[role=status]'),link=dialog.querySelector('a'),share=dialog.querySelector('.pdf-share');
- let fileURL;
- dialog.querySelector('.pdf-close').onclick=()=>dialog.close();
- dialog.querySelector('.pdf-print').onclick=()=>{dialog.close();printForms()};
- dialog.addEventListener('close',()=>{if(fileURL)URL.revokeObjectURL(fileURL);dialog.remove()},{once:true});
- document.body.append(dialog);
- dialog.showModal();
+const mobileReportLayout=matchMedia('(max-width:760px), (max-width:1024px) and (pointer:coarse)');
+let activeReportURL;
+function releaseReport(){
+ if(activeReportURL)URL.revokeObjectURL(activeReportURL);
+ activeReportURL=null;
+}
+async function prepareMobileReport(){
+ const panel=stage.querySelector('.results:not([aria-hidden="true"]) .mobile-pdf');
+ if(!panel||!mobileReportLayout.matches||panel.dataset.preparing)return;
+ panel.dataset.preparing='true';
+ const status=panel.querySelector('[role=status]');
+ const download=panel.querySelector('[download]');
+ const preview=panel.querySelector('.pdf-preview');
+ const share=panel.querySelector('.pdf-share');
+ const print=panel.querySelector('.pdf-print');
+ print.onclick=printForms;
  try{
-   const {createReport}=await import('./pdf-assets/mobile-report.mjs');
-   const image=document.querySelector('.physician-seal');
-   await image.decode();
-   if(!dialog.open)return;
-   const canvas=document.createElement('canvas');canvas.width=canvas.height=240;
-   canvas.getContext('2d').drawImage(image,0,0,240,240);
-   const blob=createReport(reportData(),canvas.toDataURL('image/png'));
-   fileURL=URL.createObjectURL(blob);
-   const date=(state.completedAt||new Date()).toLocaleDateString('ru-RU',{timeZone:'Europe/Moscow'});
+   const report=reportData();
+   const date=state.completedAt.toLocaleDateString('ru-RU',{timeZone:'Europe/Moscow'});
+   const {createReport}=await import('./pdf-assets/mobile-report.mjs?v=2');
+   if(!panel.isConnected)return;
+   let seal;
+   try{
+     const image=document.querySelector('.physician-seal');
+     if(!image.complete)await image.decode();
+     const canvas=document.createElement('canvas');
+     canvas.width=canvas.height=240;
+     canvas.getContext('2d').drawImage(image,0,0,240,240);
+     seal=canvas.toDataURL('image/png');
+   }catch{ /* A delayed image must not block the patient's answers. */ }
+   if(!panel.isConnected||state.screen!=='results')return;
+   const blob=createReport(report,seal);
    const name='Первый шаг — результаты '+date+'.pdf';
-   link.href=fileURL;link.download=name;link.hidden=false;
-   status.textContent='Файл готов. Скачайте его на устройство.';
-   if(typeof File==='function' && navigator.canShare && navigator.share){
-     const data={files:[new File([blob],name,{type:'application/pdf'})]};
-     if(navigator.canShare(data)){
-       share.hidden=false;
-       status.textContent='Скачайте PDF или выберите папку через меню «Поделиться файлом».';
-       share.onclick=async()=>{try{await navigator.share(data)}catch(e){if(e.name!=='AbortError')status.textContent='Нажмите «Скачать PDF», чтобы сохранить файл.'}};
-     }
+   releaseReport();
+   activeReportURL=URL.createObjectURL(blob);
+   download.href=preview.href=activeReportURL;
+   download.download=name;
+   download.hidden=preview.hidden=false;
+   status.hidden=true;
+   const file=new File([blob],name,{type:'application/pdf'});
+   const data={files:[file]};
+   if(navigator.share && (!navigator.canShare||navigator.canShare(data))){
+     share.hidden=false;
+     share.onclick=async()=>{
+       try{await navigator.share(data)}
+       catch(error){
+         if(error.name==='AbortError')return;
+         status.hidden=false;
+         status.textContent='Откройте PDF и выберите «Поделиться» в меню браузера.';
+       }
+     };
+   }else{
+     download.style.gridColumn='1/-1';
+     status.hidden=false;
+     status.textContent='Откройте PDF и выберите «Поделиться» или прикрепите скачанный файл к сообщению.';
    }
  }catch{
-   if(!dialog.open)return;
-   if(!fileURL){
-     status.textContent='Не удалось подготовить файл. Попробуйте сохранить PDF через печать.';
-     dialog.querySelector('.pdf-print').hidden=false;
+   status.hidden=false;
+   if(download.hidden){
+     status.textContent='Сохраните документ через меню печати.';
+     print.hidden=false;
+     print.style.gridColumn='1/-1';
+   }else{
+     download.style.gridColumn='1/-1';
+     status.textContent='Чтобы отправить файл, откройте PDF и выберите «Поделиться».';
    }
  }
 }
+mobileReportLayout.addEventListener('change',prepareMobileReport);
 window.addEventListener('afterprint',()=>{document.body.classList.remove('printing-answers');document.getElementById('answers-print')?.remove()});
 function emailHref(){return `mailto:${DOCTOR_EMAIL}?subject=${encodeURIComponent(reportTitle)}&body=${encodeURIComponent(reportText())}`}
 function toast(message){clearTimeout(toastTimer);const node=document.getElementById('toast');node.textContent=message;node.classList.add('visible');toastTimer=setTimeout(()=>node.classList.remove('visible'),3500)}
@@ -2982,7 +3056,7 @@ document.addEventListener('click',event=>{
     void copyResults(text,reportTitle);
     window.open(chat,'_blank','noopener,noreferrer');
   }
-  if(action==='print'){if(phoneLayout.matches||navigator.maxTouchPoints>1)void saveMobilePDF();else printForms()}
+  if(action==='print')printForms()
   if(action==='restart')document.getElementById('restart-confirm').showModal();
   if(action==='cancel-restart')document.getElementById('restart-confirm').close();
   if(action==='confirm-restart'){document.getElementById('restart-confirm').close();navigate(reset,-1);}
