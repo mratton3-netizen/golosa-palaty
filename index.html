@@ -1032,22 +1032,48 @@ html.calm :is(.question .navigation,#phone-dock) .step-control:active:enabled{tr
   }
   #site-footer a {white-space:nowrap}
 }
-@media screen and (max-height:780px) and (max-width:760px) {
+@media screen and (max-width:760px) {
+  body:is([data-view="breath"],[data-view="profile"]) .shell {
+    display:grid;
+    grid-template-rows:auto 1fr;
+    min-height:100dvh;
+    padding-block:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-bottom));
+  }
+  body:is([data-view="breath"],[data-view="profile"]) .stage {
+    min-height:0;
+    padding:12px 0 0;
+    align-items:center;
+  }
+  .breath {padding:16px}
+  .breath .flower-interlude {height:clamp(92px,14dvh,150px);margin-bottom:10px}
+  .breath h2 {font-size:clamp(26px,7.4vw,35px);margin-top:6px}
+  .breath .breath-description {margin-top:8px;line-height:1.36}
+  .breath .instruction {margin:12px 0;padding:12px;line-height:1.5}
+  .breath .navigation {margin-top:12px}
+}
+@media screen and (max-width:760px) and (max-height:860px) {
   body[data-view="results"] .shell {gap:5px}
   body[data-view="results"] .stage>.results {gap:6px}
   .results .score-sheet {padding-block:10px}
   .results .score-sheet .results-grid {row-gap:4px}
+  .results .score-sheet:not(.score-pair) .result-card {grid-template-columns:clamp(45px,6.4dvh,55px) minmax(0,1fr)}
   .results .report-tools {margin-top:8px;padding-block:9px}
+  .results .report-tools .mobile-pdf {row-gap:4px}
 }
-@media screen and (display-mode:standalone) and (pointer:coarse) {
-  .nature::before {
-    content:"";
-    position:absolute;
-    z-index:5;
-    inset:0 0 auto;
-    height:calc(env(safe-area-inset-top) + 4px);
-    background:linear-gradient(#203128aa 0%, #20312880 70%, transparent);
-  }
+@media screen and (max-width:760px) and (max-height:740px) {
+  .results .report-tools .mobile-pdf {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .results .report-tools .mobile-pdf strong {grid-area:1/1;text-align:left;font-size:14px}
+  .results .report-tools .mobile-pdf .pdf-preview {grid-area:1/2;font-size:13px;padding:8px 0;text-align:right}
+  .results .report-tools {padding-block:6px;gap:4px}
+  .results .report-tools .text-label {padding-top:5px}
+  .results .score-sheet {padding-block:7px}
+  .results .score-sheet .results-grid {row-gap:2px}
+  .results .score-sheet .result-heading {margin-bottom:4px}
+  .results .care-details summary {padding-block:3px}
+  .breath .flower-interlude {height:80px}
+  .breath .instruction {margin-block:8px;padding:10px;line-height:1.45}
+  .breath .navigation {margin-top:8px}
+  .results .report-tools .mobile-pdf .button {font-size:13px}
 }
 </style>
 </head>
@@ -2856,7 +2882,7 @@ async function prepareMobileReport(){
    }else{
      download.style.gridColumn='1/-1';
      status.hidden=false;
-     status.textContent='Откройте PDF и выберите «Поделиться» или прикрепите скачанный файл к сообщению.';
+     status.textContent='Для отправки откройте PDF и выберите «Поделиться».';
    }
  }catch{
    status.hidden=false;
